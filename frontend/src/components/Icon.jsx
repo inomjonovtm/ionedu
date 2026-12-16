@@ -10,6 +10,7 @@ import {
   FolderOpen, Sliders, Mail, UserCog,
   Heart, Timer, Volume2, VolumeX, Sparkles, Crown, RotateCcw, Skull,
   Sun, Moon, MessageCircle, Image as ImageIcon, Pin, BadgeCheck, PenLine, Newspaper,
+  Printer, School, UserPlus, Inbox,
 } from 'lucide-react'
 
 const map = {
@@ -33,6 +34,7 @@ const map = {
   sparkles: Sparkles, crown: Crown, rotate: RotateCcw, skull: Skull,
   sun: Sun, moon: Moon, comment: MessageCircle, image: ImageIcon,
   pin: Pin, verified: BadgeCheck, pen: PenLine, news: Newspaper,
+  send: Send, printer: Printer, school: School, userPlus: UserPlus, inbox: Inbox,
 }
 
 export default function Icon({ name, size = 16, fill = false, style, className }) {

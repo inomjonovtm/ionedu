@@ -181,6 +181,7 @@ button { cursor: pointer; border: none; background: none; }
 .badge-amber { background: var(--sun-soft); color: var(--amber-600); }
 .badge-red   { background: var(--coral-soft); color: var(--red-600); }
 .badge-gray  { background: var(--bg-soft); color: var(--text-3); }
+.badge-violet { background: var(--violet-soft); color: var(--violet); }
 
 /* Sticker chip — outlined, slightly tilted on hover */
 .chip {

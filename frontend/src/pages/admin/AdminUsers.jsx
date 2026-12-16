@@ -12,8 +12,8 @@ import DeleteUserModal from '../../components/DeleteUserModal'
 import { PageHead, EmptyState } from '../../components/Dash'
 
 const PAGE_SIZE = 15
-const ROLE_LABEL = { student: "O'quvchi", teacher: "O'qituvchi", admin: 'Admin' }
-const ROLE_TONE = { student: 'blue', teacher: 'green', admin: 'amber' }
+const ROLE_LABEL = { student: "O'quvchi", teacher: "O'qituvchi", tutor: 'Tyutor', admin: 'Admin' }
+const ROLE_TONE = { student: 'blue', teacher: 'green', tutor: 'violet', admin: 'amber' }
 
 const css = `
   .au-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -94,6 +94,7 @@ function CreateUserModal({ onClose }) {
             <select className="select" value={f.role} onChange={e => set('role', e.target.value)}>
               <option value="student">O'quvchi</option>
               <option value="teacher">O'qituvchi</option>
+              <option value="tutor">Tyutor</option>
               <option value="admin">Admin</option>
             </select>
           </div>
@@ -118,6 +119,7 @@ export default function AdminUsers() {
   const [region, setRegion] = useState('')
   const [school, setSchool] = useState('')
   const [isActive, setIsActive] = useState('')
+  const [eduLevel, setEduLevel] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(() => new Map()) // id -> user
   const [toDelete, setToDelete] = useState(null)             // array of users
@@ -129,7 +131,7 @@ export default function AdminUsers() {
     const t = setTimeout(() => setDebounced(search.trim()), 300)
     return () => clearTimeout(t)
   }, [search])
-  useEffect(() => { setPage(1) }, [debounced, role, region, school, isActive])
+  useEffect(() => { setPage(1) }, [debounced, role, region, school, isActive, eduLevel])
 
   const { data: opts = {} } = useQuery({
     queryKey: ['admin-user-filter-options'],
@@ -146,6 +148,7 @@ export default function AdminUsers() {
   if (region) params.set('region', region)
   if (school) params.set('school', school)
   if (isActive) params.set('is_active', isActive)
+  if (eduLevel) params.set('edu_level', eduLevel)
   params.set('page', String(page))
   params.set('page_size', String(PAGE_SIZE))
 
@@ -192,13 +195,14 @@ export default function AdminUsers() {
     })
   }
 
-  const filtersOn = [debounced, region, school, isActive].filter(Boolean).length
-  function clearAll() { setSearch(''); setRegion(''); setSchool(''); setIsActive('') }
+  const filtersOn = [debounced, region, school, isActive, eduLevel].filter(Boolean).length
+  function clearAll() { setSearch(''); setRegion(''); setSchool(''); setIsActive(''); setEduLevel('') }
 
   const TABS = [
     { id: '', label: 'Hammasi', n: stats.users_total, icon: 'users', tone: 'gray' },
     { id: 'student', label: "O'quvchilar", n: stats.users_students, icon: 'grad', tone: 'blue' },
     { id: 'teacher', label: "O'qituvchilar", n: stats.users_teachers, icon: 'book', tone: 'green' },
+    { id: 'tutor', label: 'Tyutorlar', n: stats.users_tutors, icon: 'target', tone: 'violet' },
     { id: 'admin', label: 'Adminlar', n: stats.users_admins, icon: 'shield', tone: 'amber' },
   ]
 
@@ -225,6 +229,11 @@ export default function AdminUsers() {
           <Icon name="search" size={16} />
           <input className="input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Ism, email, telefon, maktab…" />
         </div>
+        <select className="select" value={eduLevel} onChange={e => setEduLevel(e.target.value)}>
+          <option value="">Maktab + universitet</option>
+          <option value="school">Maktab</option>
+          <option value="university">Universitet</option>
+        </select>
         <select className="select" value={region} onChange={e => setRegion(e.target.value)}>
           <option value="">Barcha viloyatlar</option>
           {(opts.regions || []).map(r => <option key={r} value={r}>{r}</option>)}
@@ -282,7 +291,7 @@ export default function AdminUsers() {
                     </td>
                     <td>
                       <Link to={`/admin-panel/users/${u.id}`} className="au-user">
-                        <span className={`avatar avatar-${ROLE_TONE[u.role] === 'amber' ? 'amber' : ROLE_TONE[u.role] === 'green' ? 'green' : 'blue'}`}>
+                        <span className={`avatar avatar-${ROLE_TONE[u.role] || 'blue'}`}>
                           {u.avatar ? <img src={absUrl(u.avatar)} alt="" /> : u.initials}
                         </span>
                         <span style={{ minWidth: 0 }}>
@@ -301,6 +310,7 @@ export default function AdminUsers() {
                         onChange={e => setRoleChange({ user: u, role: e.target.value })}>
                         <option value="student">O'quvchi</option>
                         <option value="teacher">O'qituvchi</option>
+                        <option value="tutor">Tyutor</option>
                         <option value="admin">Admin</option>
                       </select>
                     </td>

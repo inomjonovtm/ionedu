@@ -54,6 +54,23 @@ import AdminSettings from './pages/admin/AdminSettings'
 import AdminMessages from './pages/admin/AdminMessages'
 import AdminTeam from './pages/admin/AdminTeam'
 
+import ClassList from './pages/classroom/ClassList'
+import ClassDetail from './pages/classroom/ClassDetail'
+import AssignmentDetail from './pages/classroom/AssignmentDetail'
+import StudentAssignments from './pages/classroom/StudentAssignments'
+
+import TutorDashboard from './pages/tutor/TutorDashboard'
+import TutorStudents from './pages/tutor/TutorStudents'
+import TutorStudentDetail from './pages/tutor/TutorStudentDetail'
+import TutorAttendance from './pages/tutor/TutorAttendance'
+import TutorPerformance from './pages/tutor/TutorPerformance'
+import TutorNotes from './pages/tutor/TutorNotes'
+import TutorParents from './pages/tutor/TutorParents'
+import TutorReports from './pages/tutor/TutorReports'
+
+import Appeals from './pages/Appeals'
+import Messages from './pages/Messages'
+
 import Protected from './components/Protected'
 import ScrollToTop from './components/ScrollToTop'
 import IntroLoader from './components/IntroLoader'
@@ -121,6 +138,26 @@ export default function App() {
       <Route path="/teacher/courses/:slug/stats" element={<Protected roles={['teacher', 'admin']}><CourseStats /></Protected>} />
       <Route path="/teacher/students" element={<Protected roles={['teacher', 'admin']}><TeacherStudents /></Protected>} />
       <Route path="/teacher/reviews" element={<Protected roles={['teacher', 'admin']}><TeacherReviews /></Protected>} />
+
+      {/* Classroom — sinf (maktab) va guruh (universitet) */}
+      <Route path="/classes" element={<Protected roles={['student', 'teacher', 'tutor', 'admin']}><ClassList /></Protected>} />
+      <Route path="/classes/:id" element={<Protected><ClassDetail /></Protected>} />
+      <Route path="/classes/:id/a/:aid" element={<Protected><AssignmentDetail /></Protected>} />
+      <Route path="/assignments" element={<Protected roles={['student']}><StudentAssignments /></Protected>} />
+
+      {/* Tyutor kabineti */}
+      <Route path="/tutor" element={<Protected roles={['tutor', 'admin']}><TutorDashboard /></Protected>} />
+      <Route path="/tutor/students" element={<Protected roles={['tutor', 'admin']}><TutorStudents /></Protected>} />
+      <Route path="/tutor/students/:id" element={<Protected roles={['tutor', 'admin']}><TutorStudentDetail /></Protected>} />
+      <Route path="/tutor/attendance" element={<Protected roles={['tutor', 'admin']}><TutorAttendance /></Protected>} />
+      <Route path="/tutor/performance" element={<Protected roles={['tutor', 'admin']}><TutorPerformance /></Protected>} />
+      <Route path="/tutor/notes" element={<Protected roles={['tutor', 'admin']}><TutorNotes /></Protected>} />
+      <Route path="/tutor/parents" element={<Protected roles={['tutor', 'admin']}><TutorParents /></Protected>} />
+      <Route path="/tutor/reports" element={<Protected roles={['tutor', 'admin']}><TutorReports /></Protected>} />
+
+      {/* Muloqot */}
+      <Route path="/appeals" element={<Protected><Appeals /></Protected>} />
+      <Route path="/messages" element={<Protected><Messages /></Protected>} />
 
       {/* Admin */}
       <Route path="/admin-panel" element={<Protected roles={['admin']}><AdminDashboard /></Protected>} />

@@ -262,7 +262,7 @@ class AdminUserViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = User.objects.all().order_by('-date_joined')
         params = self.request.query_params
-        for f in ('role', 'is_active', 'region', 'district', 'school', 'birth_year'):
+        for f in ('role', 'is_active', 'region', 'district', 'school', 'birth_year', 'edu_level'):
             v = params.get(f)
             if v not in (None, ''):
                 if f == 'is_active':
@@ -331,6 +331,9 @@ def admin_stats(request):
         'users_students': User.objects.filter(role='student').count(),
         'users_teachers': User.objects.filter(role='teacher').count(),
         'users_admins': User.objects.filter(role='admin').count(),
+        'users_tutors': User.objects.filter(role='tutor').count(),
+        'students_school': User.objects.filter(role='student').exclude(edu_level='university').count(),
+        'students_university': User.objects.filter(role='student', edu_level='university').count(),
         'courses_total': Course.objects.count(),
         'courses_pending': Course.objects.filter(status='pending').count(),
         'courses_published': Course.objects.filter(status='published').count(),
@@ -386,6 +389,7 @@ def admin_analytics(request):
         'roles': {
             'students': User.objects.filter(role='student').count(),
             'teachers': User.objects.filter(role='teacher').count(),
+            'tutors': User.objects.filter(role='tutor').count(),
             'admins': User.objects.filter(role='admin').count(),
         },
         'top_courses': top_courses,

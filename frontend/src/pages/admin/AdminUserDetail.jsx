@@ -14,8 +14,8 @@ import { StatCard, Panel, EmptyState } from '../../components/Dash'
 const EDIT_FIELDS = ['full_name', 'email', 'phone', 'role', 'is_active', 'is_verified', 'bio', 'city',
   'birth_year', 'region', 'district', 'school', 'specialty', 'experience_years', 'education']
 
-const EDIT_ROLES = [['student', "O'quvchi"], ['teacher', "O'qituvchi"], ['admin', 'Administrator']]
-const EDIT_AVATAR_TONE = { student: 'blue', teacher: 'green', admin: 'amber' }
+const EDIT_ROLES = [['student', "O'quvchi"], ['teacher', "O'qituvchi"], ['tutor', 'Tyutor'], ['admin', 'Administrator']]
+const EDIT_AVATAR_TONE = { student: 'blue', teacher: 'green', tutor: 'violet', admin: 'amber' }
 
 const editCss = `
   .eum { max-width: 680px; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -264,7 +264,7 @@ function EditUserModal({ user, onClose }) {
   )
 }
 
-const ROLE_LABEL = { student: "O'quvchi", teacher: "O'qituvchi", admin: 'Administrator' }
+const ROLE_LABEL = { student: "O'quvchi", teacher: "O'qituvchi", tutor: 'Tyutor', admin: 'Administrator' }
 
 const css = `
   .ud-hero {
@@ -335,7 +335,7 @@ export default function AdminUserDetail() {
   }
 
   const self = me?.id === u.id
-  const tone = u.role === 'admin' ? 'amber' : u.role === 'teacher' ? 'green' : 'blue'
+  const tone = EDIT_AVATAR_TONE[u.role] || 'blue'
 
   return (
     <DashLayout kind="admin">
@@ -371,6 +371,7 @@ export default function AdminUserDetail() {
               <select value={u.role} onChange={e => setPendingRole(e.target.value)} className="select" style={{ width: 150, height: 44 }}>
                 <option value="student">O'quvchi</option>
                 <option value="teacher">O'qituvchi</option>
+                <option value="tutor">Tyutor</option>
                 <option value="admin">Admin</option>
               </select>
               <button className="btn btn-secondary" onClick={() => setBlocking(true)}>

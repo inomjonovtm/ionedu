@@ -133,6 +133,53 @@ Ionedu/
 | Edit site settings & social links                | —       | —       | ✅    |
 | Read inbound contact messages                    | —       | —       | ✅    |
 
+## Classroom, Tyutor kabineti va maktab / universitet bo'linishi
+
+`backend/apps/classroom` ilovasi va `frontend/src/pages/{classroom,tutor}` sahifalari.
+
+**Maktab va universitet.** Har bir o'quvchida `edu_level` (`school` / `university`), `grade`
+(sinf 1–11 yoki kurs 1–6), `study_group` (9-A, 211-guruh), `faculty`, `parent_name`, `parent_phone`
+maydonlari bor. Ro'yxatdan o'tishda o'quvchi «Maktab o'quvchisi» yoki «Universitet talabasi»ni tanlaydi.
+O'qituvchi yaratgan Classroom ham shu bo'yicha ajraladi: maktabda **sinf**, universitetda **guruh**.
+
+**Classroom** (`/classes`):
+- O'qituvchi sinf/guruh yaratadi → 6 belgili kod beriladi; o'quvchi `/classes` → «Kod bilan qo'shilish».
+  O'qituvchi email orqali ham qo'sha oladi.
+- Lenta: **topshiriq** (muddat, maks. ball, fayl/havola), **material**, **e'lon**. Har bir yangi post
+  sinf a'zolariga bildirishnoma yuboradi.
+- O'quvchi javob yuboradi (matn / fayl / havola), baholanguncha tahrirlay yoki qaytarib ola oladi.
+- O'qituvchi baholaydi (ball + izoh), **baholar jurnali** (CSV eksport) va **davomat** yuritadi.
+- O'quvchi uchun `/assignments` — barcha sinflardagi vazifalar (bajarilishi kerak / muddati o'tgan / baholangan).
+
+**Tyutor kabineti** (`/tutor`, rol: `tutor`, admin ham kira oladi):
+
+| Bo'lim | Vazifasi |
+|---|---|
+| Bosh sahifa | Umumiy statistika, xavf ostidagi o'quvchilar, so'nggi qoldirishlar, rejalashtirilgan uchrashuvlar |
+| Mening o'quvchilarim | Biriktirish (qidiruv orqali), davomat / o'zlashtirish / test / qarzdorlik, o'quvchi kartochkasi |
+| Davomat | O'qituvchilar belgilagan davomat bo'yicha hafta / oy / chorak kesimi |
+| O'zlashtirish | Topshiriqlar bahosi, test natijalari, past o'zlashtiruvchilar |
+| Individual ishlash | Suhbat, muammo, maslahat, ota-ona bilan aloqa qaydlari (+ keyingi uchrashuv sanasi) |
+| Ota-onalar | Kontaktlar, qo'ng'iroq, tayyor SMS/Telegram matni, aloqalar tarixi |
+| Murojaatlar | O'quvchilardan kelgan muammo/taklif/savollarga javob; ma'muriyatga murojaat |
+| Xabarlar | O'quvchi, o'qituvchi va ma'muriyat bilan yozishma |
+| Hisobotlar | Haftalik / oylik / choraklik / yillik, maktab va universitet kesimida; Excel (CSV) va chop etish |
+
+«Xavf ostida» = o'rtacha baho yoki test < 60%, davomat < 75%, yoki 3+ topshiriq bajarilmagan
+(`apps/classroom/metrics.py`).
+
+**Tyutor va sinf rahbari farqi:** tyutor o'quvchining ta'limiy rivojlanishi va individual
+muammolarini kuzatadi (bu kabinet); sinf/guruh boshqaruvi, davomat va baholar — o'qituvchining Classroom'ida.
+
+Demo ma'lumot (avval `seed_demo`):
+
+```powershell
+python manage.py migrate
+python manage.py seed_classroom
+```
+
+Tyutor: `tutor@ionedu.uz` / `demo1234`; sinf kodlari `DEMO9A`, `DEMO211`.
+
 ## Course publishing flow
 
 1. Teacher (or admin) creates a course → `status = draft`.

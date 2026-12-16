@@ -22,6 +22,7 @@ const fmtNum = (n) => Number(n ?? 0).toLocaleString('ru-RU')
 const ROLE_META = {
   admin: ['amber', 'Admin'],
   teacher: ['green', "O'qituvchi"],
+  tutor: ['violet', 'Tyutor'],
   student: ['blue', "O'quvchi"],
 }
 
@@ -122,10 +123,11 @@ function TrendChart({ months = [], series = [] }) {
 }
 
 /** Flat stacked bar of user roles — sits on the ink hero. */
-function RoleBar({ students = 0, teachers = 0, admins = 0 }) {
+function RoleBar({ students = 0, teachers = 0, tutors = 0, admins = 0 }) {
   const data = [
     { label: "O'quvchilar", value: students, cls: 'st' },
     { label: "O'qituvchilar", value: teachers, cls: 'tc' },
+    { label: 'Tyutorlar', value: tutors, cls: 'tu' },
     { label: 'Adminlar', value: admins, cls: 'ad' },
   ]
   const total = data.reduce((s, d) => s + d.value, 0)
@@ -228,7 +230,7 @@ export default function AdminDashboard() {
                   {regsThisMonth !== null && <em>Bu oy +{fmtNum(regsThisMonth)} yangi</em>}
                 </span>
               </div>
-              <RoleBar students={stats.users_students} teachers={stats.users_teachers} admins={stats.users_admins} />
+              <RoleBar students={stats.users_students} teachers={stats.users_teachers} tutors={stats.users_tutors} admins={stats.users_admins} />
               <Link to="/admin-panel/users" className="adb-hero-link">
                 Foydalanuvchilarni boshqarish <Icon name="arrowR" size={14} />
               </Link>
@@ -433,7 +435,8 @@ const css = `
   .adb-roles .st { background: var(--sun); }
   .adb-roles .tc { background: var(--green-300); }
   .adb-roles .ad { background: var(--coral); }
-  .adb-rolelegend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.adb-roles .tu { background: var(--violet); }
+  .adb-rolelegend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
   .adb-rolelegend > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; min-width: 0; }
   .adb-rolelegend i { width: 10px; height: 10px; border-radius: 3px; }
   .adb-rolelegend b { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.1; }

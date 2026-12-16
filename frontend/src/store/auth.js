@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import api from '../api/client'
+import { queryClient } from '../api/queryClient'
 
 export const useAuth = create((set, get) => ({
   user: null,
@@ -29,6 +30,7 @@ export const useAuth = create((set, get) => ({
   completeAuth(data) {
     localStorage.setItem('access', data.access)
     localStorage.setItem('refresh', data.refresh)
+    queryClient.clear()
     set({ user: data.user, access: data.access, refresh: data.refresh })
     return data.user
   },
@@ -60,6 +62,7 @@ export const useAuth = create((set, get) => ({
     try { await api.post('/auth/logout/', { refresh: localStorage.getItem('refresh') }) } catch { /* token already invalid */ }
     localStorage.removeItem('access')
     localStorage.removeItem('refresh')
+    queryClient.clear()
     set({ user: null, access: null, refresh: null })
   },
 
@@ -77,5 +80,6 @@ export const useAuth = create((set, get) => ({
 // drop the user so protected pages send the visitor to the login screen
 // instead of failing every request with a confusing error.
 window.addEventListener('ionedu:session-expired', () => {
+  queryClient.clear()
   useAuth.setState({ user: null, access: null, refresh: null })
 })

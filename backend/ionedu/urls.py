@@ -16,6 +16,7 @@ urlpatterns = [
     path('api/community/', include('apps.community.urls')),
     path('api/blog/', include('apps.blog.urls')),
     path('api/', include('apps.accounts.misc_urls')),
+    path('api/', include('apps.classroom.urls')),
 ]
 
 # Range-aware media serve (videos can be seeked). Works in dev and as a

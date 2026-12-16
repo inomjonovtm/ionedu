@@ -204,10 +204,6 @@ class EmailTokenObtainPairSerializer(serializers.Serializer):
             raise serializers.ValidationError({'detail': "Email yoki parol noto'g'ri"})
         if not user.is_active:
             raise serializers.ValidationError({'detail': 'Akkaunt bloklangan'})
-        if not user.is_verified and user.email:
-            # The view turns this into a "verification_required" response.
-            self.unverified_user = user
-            return {}
 
         from django.contrib.auth.models import update_last_login
         update_last_login(None, user)

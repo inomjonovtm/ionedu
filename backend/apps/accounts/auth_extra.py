@@ -156,7 +156,7 @@ def auth_config(request):
     """Public auth settings for the frontend (single source of truth)."""
     return Response({
         'google_client_id': getattr(settings, 'GOOGLE_CLIENT_ID', '') or '',
-        'email_verification': True,
+        'email_verification': False,
     })
 
 

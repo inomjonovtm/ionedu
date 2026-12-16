@@ -35,13 +35,9 @@ export const useAuth = create((set, get) => ({
     return data.user
   },
 
-  /**
-   * Returns the user, or `{ verification_required, email, resend_in, debug_code }`
-   * when the password is right but the email was never confirmed.
-   */
+  /** Signs in and returns the user. */
   async login(email, password) {
     const { data } = await api.post('/auth/login/', { email, password })
-    if (data.verification_required) return data
     return get().completeAuth(data)
   },
 
@@ -51,7 +47,7 @@ export const useAuth = create((set, get) => ({
     return data
   },
 
-  /** Creates the account; the caller must then show the email-code step. */
+  /** Creates the account and signs the user in. */
   async register(payload) {
     const { data } = await api.post('/auth/register/', payload)
     if (data.access) get().completeAuth(data)

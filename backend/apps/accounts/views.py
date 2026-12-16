@@ -18,23 +18,25 @@ User = get_user_model()
 
 
 class RegisterView(generics.CreateAPIView):
-    """Sign-up step 1: create an unverified account and email a 6-digit code.
-    Tokens are issued only after /auth/verify-email/ confirms the code."""
+    """Sign-up: create the account and sign the user in straight away
+    (no email-code confirmation step)."""
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
-        from .auth_extra import verification_response
+        from django.contrib.auth.models import update_last_login
+        from .auth_extra import token_response
         email = (request.data.get('email') or '').strip().lower()
-        # An abandoned, never-verified sign-up must not block the address forever.
+        # A sign-up abandoned back when email codes were required must not block the address.
         stale = User.objects.filter(email__iexact=email, is_verified=False, last_login__isnull=True).first()
         if stale and not stale.is_staff:
             stale.delete()
         ser = self.get_serializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        user = ser.save()
-        return verification_response(user, status=status.HTTP_201_CREATED)
+        user = ser.save(is_verified=True)
+        update_last_login(None, user)
+        return token_response(user, request, status=status.HTTP_201_CREATED)
 
 
 class LoginView(TokenObtainPairView):
@@ -42,13 +44,8 @@ class LoginView(TokenObtainPairView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
-        from .auth_extra import verification_response
         ser = self.get_serializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        unverified = getattr(ser, 'unverified_user', None)
-        if unverified:
-            # Correct password but the email was never confirmed → send a code.
-            return verification_response(unverified, status=202)
         return Response(ser.validated_data)
 
 

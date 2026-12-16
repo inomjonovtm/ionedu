@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../../store/auth'
 import PhoneInput from '../../components/PhoneInput'
 import GoogleButton from '../../components/GoogleButton'
-import AuthShell, { PasswordInput, VerifyEmailStep } from '../../components/AuthShell'
+import AuthShell, { PasswordInput } from '../../components/AuthShell'
 import Icon from '../../components/Icon'
 
 const REGIONS = [
@@ -26,7 +26,6 @@ export default function Register() {
   })
   const [busy, setBusy] = useState(false)
   const [agreed, setAgreed] = useState(false)
-  const [pending, setPending] = useState(null) // { email, resend_in, debug_code }
   const register = useAuth(s => s.register)
   const user = useAuth(s => s.user)
   const navigate = useNavigate()
@@ -65,14 +64,9 @@ export default function Register() {
       if (!payload.grade) delete payload.grade
       if (!payload.birth_year) delete payload.birth_year
       if (!payload.experience_years) delete payload.experience_years
-      const res = await register(payload)
-      if (res.verification_required) {
-        setPending(res)
-        setStep(3)
-        toast.success('Tasdiqlash kodi emailingizga yuborildi')
-      } else {
-        navigate('/', { replace: true })
-      }
+      await register(payload)
+      toast.success("Akkaunt yaratildi. Xush kelibsiz!")
+      navigate('/', { replace: true })
     } catch (e) {
       const d = e.response?.data
       const msg = typeof d === 'object'
@@ -93,7 +87,7 @@ export default function Register() {
     }
   }
 
-  const STEPS = ['Akkaunt', "Ma'lumot", 'Tasdiqlash']
+  const STEPS = ['Akkaunt', "Ma'lumot"]
 
   return (
     <AuthShell wide headline={<>Dunyoni <em>kashf etishni</em> boshlang.</>}
@@ -109,13 +103,7 @@ export default function Register() {
             ))}
           </div>
 
-          {step === 3 && pending && (
-            <VerifyEmailStep email={pending.email} initialWait={pending.resend_in} debugCode={pending.debug_code}
-              onVerified={() => navigate('/', { replace: true })}
-              onBack={() => { setPending(null); setStep(1) }} />
-          )}
-
-          {step < 3 && (
+          {(
             <>
               <h1 className="au-title">
                 {step === 1 ? <>Akkaunt <span className="mark-sun">yaratish</span></>
@@ -313,7 +301,7 @@ export default function Register() {
             </form>
           )}
 
-          {step < 3 && (
+          {(
             <div className="au-foot">
               Allaqachon akkaunt bormi? <Link to="/auth/login">Kirish</Link>
             </div>

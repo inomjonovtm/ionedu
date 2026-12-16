@@ -3,14 +3,13 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../store/auth'
 import GoogleButton from '../../components/GoogleButton'
-import AuthShell, { PasswordInput, VerifyEmailStep } from '../../components/AuthShell'
+import AuthShell, { PasswordInput } from '../../components/AuthShell'
 import Icon from '../../components/Icon'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [pending, setPending] = useState(null) // { email, resend_in, debug_code }
   const login = useAuth(s => s.login)
   const user = useAuth(s => s.user)
   const navigate = useNavigate()
@@ -18,7 +17,6 @@ export default function Login() {
   // Where to go after signing in: the page that sent us here, else the role's home
   // (a tutor's work lives in the tutor cabinet, not on the public home page).
   const destFor = (u) => loc.state?.from || (u?.role === 'tutor' ? '/tutor' : '/')
-  const dest = destFor(user)
 
   // Already signed in → nothing to do here
   useEffect(() => {
@@ -30,11 +28,6 @@ export default function Login() {
     setBusy(true)
     try {
       const res = await login(email.trim(), password)
-      if (res?.verification_required) {
-        setPending(res)
-        toast('Avval emailingizni tasdiqlang', { icon: '✉️' })
-        return
-      }
       toast.success('Xush kelibsiz!')
       navigate(destFor(res), { replace: true })
     } catch (err) {
@@ -46,10 +39,7 @@ export default function Login() {
   return (
     <AuthShell headline={<>Yana <em>sayohatga</em> tayyormisiz?</>}
       text="Kurslaringiz, testlaringiz va yutuqlaringiz sizni kutib turibdi.">
-      {pending ? (
-        <VerifyEmailStep email={pending.email} initialWait={pending.resend_in} debugCode={pending.debug_code}
-          onVerified={() => navigate(dest, { replace: true })} onBack={() => setPending(null)} />
-      ) : (
+      {(
         <>
           <h1 className="au-title">Xush <span className="mark-sun">kelibsiz</span></h1>
           <p className="au-sub">Akkauntingizga kiring va o'rganishni davom ettiring.</p>

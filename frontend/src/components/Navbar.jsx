@@ -349,6 +349,22 @@ function UserMenu({ user, onClose }) {
       </div>
       <Link to="/profile" className="item" onClick={onClose}><Icon name="user" size={16} /> Profilim</Link>
       <Link to="/notifications" className="item" onClick={onClose}><Icon name="bell" size={16} /> Bildirishnomalar</Link>
+      <Link to="/messages" className="item" onClick={onClose}><Icon name="comment" size={16} /> Xabarlar</Link>
+      {user.role !== 'tutor' && (
+        <Link to="/classes" className="item" onClick={onClose}><Icon name="grad" size={16} /> {user.role === 'student' ? 'Sinflarim' : 'Sinf va guruhlar'}</Link>
+      )}
+      {user.role === 'student' && (
+        <Link to="/assignments" className="item" onClick={onClose}><Icon name="checkC" size={16} /> Vazifalarim</Link>
+      )}
+      {user.role === 'tutor' && (
+        <>
+          <hr />
+          <div className="group-title">Tyutor</div>
+          <Link to="/tutor" className="item" onClick={onClose}><Icon name="target" size={16} /> Tyutor kabineti</Link>
+          <Link to="/tutor/students" className="item" onClick={onClose}><Icon name="users" size={16} /> Mening o'quvchilarim</Link>
+          <Link to="/tutor/reports" className="item" onClick={onClose}><Icon name="news" size={16} /> Hisobotlar</Link>
+        </>
+      )}
       {(user.role === 'teacher' || user.role === 'admin') && (
         <>
           <hr />
@@ -539,6 +555,9 @@ export default function Navbar() {
               <>
                 <div className="sheet-divider" />
                 <NavLink to="/profile"><Icon name="user" size={16} /> Profilim</NavLink>
+                {user.role !== 'tutor' && <NavLink to="/classes"><Icon name="grad" size={16} /> {user.role === 'student' ? 'Sinflarim' : 'Sinf va guruhlar'}</NavLink>}
+                <NavLink to="/messages"><Icon name="comment" size={16} /> Xabarlar</NavLink>
+                {user.role === 'tutor' && <NavLink to="/tutor"><Icon name="target" size={16} /> Tyutor kabineti</NavLink>}
                 {user.role === 'teacher' && <NavLink to="/teacher"><Icon name="home" size={16} /> O'qituvchi paneli</NavLink>}
                 {user.role === 'admin' && <NavLink to="/admin-panel"><Icon name="shield" size={16} /> Admin panel</NavLink>}
               </>

@@ -42,7 +42,14 @@ const css = `
   .auth-head p { font-size: 13px; color: var(--text-3); line-height: 1.45; }
 
   /* Role cards */
-  .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .role-note { font-size: 11.5px; color: var(--text-3); text-align: center; margin-bottom: 14px; }
+  .lvl-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .lvl-switch button {
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--white);
+    cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--text-2);
+  }
+  .lvl-switch button.on { border-color: var(--green-600); background: var(--green-50); color: var(--green-800); box-shadow: inset 0 0 0 1px var(--green-600); }
   .role-card {
     position: relative; padding: 11px 13px; border: 1px solid var(--border); border-radius: 14px;
     background: var(--white); cursor: pointer; text-align: left; transition: all .18s ease;
@@ -103,6 +110,7 @@ export default function Register() {
     full_name: '', email: '', phone: '', password: '',
     // student-only
     birth_year: '', region: '', district: '', school: '',
+    edu_level: 'school', grade: '', study_group: '', faculty: '', parent_name: '', parent_phone: '',
     // teacher-only
     specialty: '', experience_years: '', education: '', bio: '',
   })
@@ -133,16 +141,17 @@ export default function Register() {
       // Phone is optional — only send it when fully typed (+998XXXXXXXXX)
       if (!payload.phone || payload.phone.length < 13) delete payload.phone
       // Strip fields not relevant to the chosen role
+      const STUDENT_ONLY = ['birth_year', 'district', 'edu_level', 'grade', 'study_group', 'faculty', 'parent_name', 'parent_phone']
       if (role === 'student') {
         delete payload.specialty
         delete payload.experience_years
         delete payload.education
+        if (payload.edu_level !== 'university') delete payload.faculty
       } else {
-        delete payload.birth_year
-        delete payload.region
-        delete payload.district
-        delete payload.school
+        STUDENT_ONLY.forEach(k => delete payload[k])
+        if (role === 'teacher') delete payload.school
       }
+      if (!payload.grade) delete payload.grade
       if (!payload.birth_year) delete payload.birth_year
       if (!payload.experience_years) delete payload.experience_years
       await register(payload)
@@ -182,12 +191,11 @@ export default function Register() {
           </div>
 
           <div className="auth-head">
-            <h1>{step === 1 ? "Akkaunt yaratish" : (role === 'teacher' ? "O'qituvchi ma'lumotlari" : "O'quvchi ma'lumotlari")}</h1>
+            <h1>{step === 1 ? "Akkaunt yaratish" : ({ teacher: "O'qituvchi ma'lumotlari", tutor: "Tyutor ma'lumotlari" }[role] || "O'quvchi ma'lumotlari")}</h1>
             <p>{step === 1
               ? 'Avval kim ekanligingizni tanlang'
-              : (role === 'teacher'
-                ? "Tajribangiz haqida — o'quvchilar sizni tanlashi uchun"
-                : "Sizga moslashtirish uchun bir nechta ma'lumot")}
+              : ({ teacher: "Tajribangiz haqida — o'quvchilar sizni tanlashi uchun", tutor: "Qaysi muassasada tyutorlik qilasiz" }[role]
+                || "Maktab o'quvchisimisiz yoki universitet talabasi?")}
             </p>
           </div>
 
@@ -207,9 +215,10 @@ export default function Register() {
                 <button type="button" className={`role-card teacher ${role === 'teacher' ? 'active' : ''}`} onClick={() => setRole('teacher')}>
                   <div className="ico"><Icon name="users" size={20} /></div>
                   <div className="nm">O'qituvchiman</div>
-                  <div className="ds">O'z kursimni yarataman, o'qitaman</div>
+                  <div className="ds">Sinf/guruh ochaman, kurs yarataman</div>
                 </button>
               </div>
+              <div className="role-note">Tyutor akkaunti muassasa administratori tomonidan beriladi.</div>
 
               <GoogleButton text="signup_with" />
               <div className="auth-divider">yoki</div>
@@ -248,6 +257,10 @@ export default function Register() {
 
           {step === 2 && role === 'student' && (
             <form onSubmit={handleNext}>
+              <div className="lvl-switch">
+                <button type="button" className={form.edu_level === 'school' ? 'on' : ''} onClick={() => set('edu_level', 'school')}>🏫 Maktab o'quvchisi</button>
+                <button type="button" className={form.edu_level === 'university' ? 'on' : ''} onClick={() => set('edu_level', 'university')}>🎓 Universitet talabasi</button>
+              </div>
               <div className="grid-2">
                 <div className="field">
                   <label className="label">Tug'ilgan yil</label>
@@ -268,10 +281,43 @@ export default function Register() {
                   placeholder="Masalan, Yunusobod" />
               </div>
               <div className="field">
-                <label className="label">Maktab</label>
+                <label className="label">{form.edu_level === 'university' ? 'Universitet (OTM)' : 'Maktab'}</label>
                 <input className="input" value={form.school} onChange={e => set('school', e.target.value)}
-                  placeholder="Masalan, 1-IDUM" />
+                  placeholder={form.edu_level === 'university' ? "Masalan, O'zMU" : 'Masalan, 1-IDUM'} />
               </div>
+              <div className="grid-2">
+                <div className="field">
+                  <label className="label">{form.edu_level === 'university' ? 'Kurs' : 'Sinf'}</label>
+                  <select className="select" value={form.grade} onChange={e => set('grade', e.target.value)}>
+                    <option value="">— Tanlash —</option>
+                    {Array.from({ length: form.edu_level === 'university' ? 6 : 11 }, (_, i) => i + 1).map(n => (
+                      <option key={n} value={n}>{n}-{form.edu_level === 'university' ? 'kurs' : 'sinf'}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label className="label">{form.edu_level === 'university' ? 'Guruh' : 'Sinf harfi'}</label>
+                  <input className="input" value={form.study_group} onChange={e => set('study_group', e.target.value)}
+                    placeholder={form.edu_level === 'university' ? '211-guruh' : '9-A'} />
+                </div>
+              </div>
+              {form.edu_level === 'university' ? (
+                <div className="field">
+                  <label className="label">Fakultet / yo'nalish</label>
+                  <input className="input" value={form.faculty} onChange={e => set('faculty', e.target.value)} placeholder="Masalan, Geografiya fakulteti" />
+                </div>
+              ) : (
+                <div className="grid-2">
+                  <div className="field">
+                    <label className="label">Ota-ona ismi</label>
+                    <input className="input" value={form.parent_name} onChange={e => set('parent_name', e.target.value)} placeholder="Ixtiyoriy" />
+                  </div>
+                  <div className="field">
+                    <label className="label">Ota-ona telefoni</label>
+                    <input className="input" value={form.parent_phone} onChange={e => set('parent_phone', e.target.value)} placeholder="+998…" />
+                  </div>
+                </div>
+              )}
 
               <div className="terms">
                 <label className="checkbox" style={{ alignItems: 'start' }}>

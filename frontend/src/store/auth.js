@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import api from '../api/client'
+import { queryClient } from '../api/queryClient'
 
 export const useAuth = create((set, get) => ({
   user: null,
@@ -29,6 +30,7 @@ export const useAuth = create((set, get) => ({
     const { data } = await api.post('/auth/login/', { email, password })
     localStorage.setItem('access', data.access)
     localStorage.setItem('refresh', data.refresh)
+    queryClient.clear()
     set({ user: data.user, access: data.access, refresh: data.refresh })
     return data.user
   },
@@ -37,6 +39,7 @@ export const useAuth = create((set, get) => ({
     const { data } = await api.post('/auth/google/', { credential })
     localStorage.setItem('access', data.access)
     localStorage.setItem('refresh', data.refresh)
+    queryClient.clear()
     set({ user: data.user, access: data.access, refresh: data.refresh })
     return data
   },
@@ -45,6 +48,7 @@ export const useAuth = create((set, get) => ({
     const { data } = await api.post('/auth/register/', payload)
     localStorage.setItem('access', data.access)
     localStorage.setItem('refresh', data.refresh)
+    queryClient.clear()
     set({ user: data.user, access: data.access, refresh: data.refresh })
     return data.user
   },
@@ -53,6 +57,7 @@ export const useAuth = create((set, get) => ({
     try { await api.post('/auth/logout/', { refresh: localStorage.getItem('refresh') }) } catch { /* token already invalid */ }
     localStorage.removeItem('access')
     localStorage.removeItem('refresh')
+    queryClient.clear()
     set({ user: null, access: null, refresh: null })
   },
 

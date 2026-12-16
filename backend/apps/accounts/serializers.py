@@ -24,9 +24,12 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['id', 'phone', 'email', 'username', 'full_name', 'display_name', 'initials', 'avatar',
                   'role', 'is_active', 'is_verified', 'bio', 'city',
                   'birth_year', 'region', 'district', 'school',
+                  'edu_level', 'grade', 'study_group', 'faculty', 'parent_name', 'parent_phone',
                   'specialty', 'experience_years', 'education',
                   'date_joined']
-        read_only_fields = ['id', 'date_joined', 'is_verified', 'username']
+        # role / is_active are changed only by admins (AdminUserSerializer) —
+        # otherwise any user could PATCH /auth/me/update/ with role=admin.
+        read_only_fields = ['id', 'date_joined', 'is_verified', 'username', 'role', 'is_active']
 
 
 class AdminUserSerializer(UserSerializer):
@@ -114,12 +117,19 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['email', 'phone', 'password', 'full_name', 'role',
                   'birth_year', 'region', 'district', 'school',
+                  'edu_level', 'grade', 'study_group', 'faculty', 'parent_name', 'parent_phone',
                   'specialty', 'experience_years', 'education', 'bio']
         extra_kwargs = {
             'birth_year': {'required': False, 'allow_null': True},
             'region': {'required': False, 'allow_blank': True},
             'district': {'required': False, 'allow_blank': True},
             'school': {'required': False, 'allow_blank': True},
+            'edu_level': {'required': False, 'allow_blank': True},
+            'grade': {'required': False, 'allow_null': True},
+            'study_group': {'required': False, 'allow_blank': True},
+            'faculty': {'required': False, 'allow_blank': True},
+            'parent_name': {'required': False, 'allow_blank': True},
+            'parent_phone': {'required': False, 'allow_blank': True},
             'specialty': {'required': False, 'allow_blank': True},
             'experience_years': {'required': False, 'allow_null': True},
             'education': {'required': False, 'allow_blank': True},
@@ -141,6 +151,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         return norm
 
     def validate_role(self, value):
+        # Tyutor o'quvchilarning shaxsiy ma'lumotlarini ko'radi — bu rolni faqat
+        # administrator beradi (admin panel → Foydalanuvchilar → rol).
         if value not in ('student', 'teacher'):
             raise serializers.ValidationError("Role student yoki teacher bo'lishi kerak")
         return value

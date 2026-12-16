@@ -69,12 +69,24 @@ export default function Profile() {
           <div className="profile-info">
             <h1>{user.display_name}</h1>
             <div className="profile-title">
-              {user.role === 'student' ? "O'quvchi" : user.role === 'teacher' ? "O'qituvchi" : 'Administrator'}
+              {{ student: user.edu_level === 'university' ? 'Talaba' : "O'quvchi", teacher: "O'qituvchi", tutor: 'Tyutor' }[user.role] || 'Administrator'}
               {user.region && ` · ${user.region}${user.district ? ', ' + user.district : ''}`}
               {user.school && ` · ${user.school}`}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, paddingBottom: 6 }}>
+          <div style={{ display: 'flex', gap: 8, paddingBottom: 6, flexWrap: 'wrap' }}>
+            {isStudent && (
+              <>
+                <Link to="/classes" className="btn btn-secondary"><Icon name="grad" size={14} /> Sinflarim</Link>
+                <Link to="/assignments" className="btn btn-primary"><Icon name="checkC" size={14} /> Vazifalarim</Link>
+              </>
+            )}
+            {user.role === 'tutor' && (
+              <Link to="/tutor" className="btn btn-primary"><Icon name="target" size={14} /> Tyutor kabineti</Link>
+            )}
+            {isTeacher && (
+              <Link to="/classes" className="btn btn-secondary"><Icon name="grad" size={14} /> Sinf va guruhlar</Link>
+            )}
             {isTeacher && (
               <Link to="/teacher" className="btn btn-secondary">
                 <Icon name="settings" size={14} /> O'qituvchi paneli
@@ -201,9 +213,32 @@ function OverviewTab({ user }) {
                 {user.phone && <InfoRow icon="phone" label="Telefon" value={user.phone} />}
                 {user.birth_year && <InfoRow icon="calendar" label="Tug'ilgan yil" value={user.birth_year} />}
                 {user.region && <InfoRow icon="mapPin" label="Manzil" value={`${user.region}${user.district ? ', ' + user.district : ''}`} />}
-                {user.school && <InfoRow icon="book" label="Maktab" value={user.school} />}
+                <InfoRow icon="grad" label="Ta'lim turi" value={user.edu_level === 'university' ? 'Universitet' : 'Maktab'} />
+                {user.school && <InfoRow icon="book" label={user.edu_level === 'university' ? 'OTM' : 'Maktab'} value={user.school} />}
+                {user.grade && <InfoRow icon="layout" label={user.edu_level === 'university' ? 'Kurs' : 'Sinf'} value={`${user.grade}${user.study_group ? ` (${user.study_group})` : ''}`} />}
+                {user.faculty && <InfoRow icon="folder" label="Fakultet" value={user.faculty} />}
               </div>
             </div>
+          </div>
+        </>
+      )}
+
+      {user.role === 'tutor' && (
+        <>
+          <div className="card" style={{ maxWidth: 520, marginBottom: 20, padding: 20, display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Icon name="target" size={22} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600 }}>Tyutor kabineti</div>
+              <div className="text-sm text-muted">O'quvchilar, davomat, o'zlashtirish va hisobotlar</div>
+            </div>
+            <Link to="/tutor" className="btn btn-primary btn-sm">Ochish</Link>
+          </div>
+          <h3 style={{ fontSize: 18, marginBottom: 16 }}>Shaxsiy ma'lumot</h3>
+          <div className="card" style={{ maxWidth: 520 }}>
+            <InfoRow icon="message" label="Email" value={user.email} />
+            {user.phone && <InfoRow icon="phone" label="Telefon" value={user.phone} />}
+            {user.specialty && <InfoRow icon="grad" label="Lavozim" value={user.specialty} />}
+            {user.school && <InfoRow icon="book" label="Muassasa" value={user.school} />}
           </div>
         </>
       )}
@@ -360,6 +395,12 @@ function EditTab({ user }) {
     region: user.region || '',
     district: user.district || '',
     school: user.school || '',
+    edu_level: user.edu_level || 'school',
+    grade: user.grade || '',
+    study_group: user.study_group || '',
+    faculty: user.faculty || '',
+    parent_name: user.parent_name || '',
+    parent_phone: user.parent_phone || '',
     phone: user.phone || '',
     specialty: user.specialty || '',
     experience_years: user.experience_years || '',
@@ -420,8 +461,55 @@ function EditTab({ user }) {
               <input className="input" value={form.district} onChange={e => setForm({ ...form, district: e.target.value })} />
             </div>
             <div className="field">
-              <label className="label">Maktab</label>
+              <label className="label">Ta'lim turi</label>
+              <select className="select" value={form.edu_level} onChange={e => setForm({ ...form, edu_level: e.target.value })}>
+                <option value="school">🏫 Maktab</option>
+                <option value="university">🎓 Universitet</option>
+              </select>
+            </div>
+            <div className="field">
+              <label className="label">{form.edu_level === 'university' ? 'OTM (universitet)' : 'Maktab'}</label>
               <input className="input" value={form.school} onChange={e => setForm({ ...form, school: e.target.value })} />
+            </div>
+            <div className="field">
+              <label className="label">{form.edu_level === 'university' ? 'Kurs (1–6)' : 'Sinf (1–11)'}</label>
+              <input className="input" type="number" min={1} max={form.edu_level === 'university' ? 6 : 11}
+                value={form.grade} onChange={e => setForm({ ...form, grade: e.target.value })} />
+            </div>
+            <div className="field">
+              <label className="label">{form.edu_level === 'university' ? 'Guruh' : 'Sinf harfi / nomi'}</label>
+              <input className="input" value={form.study_group} onChange={e => setForm({ ...form, study_group: e.target.value })}
+                placeholder={form.edu_level === 'university' ? '211-guruh' : '9-A'} />
+            </div>
+            {form.edu_level === 'university' && (
+              <div className="field" style={{ gridColumn: '1 / -1' }}>
+                <label className="label">Fakultet / yo'nalish</label>
+                <input className="input" value={form.faculty} onChange={e => setForm({ ...form, faculty: e.target.value })} />
+              </div>
+            )}
+            <div className="field">
+              <label className="label">Ota-ona / vasiy</label>
+              <input className="input" value={form.parent_name} onChange={e => setForm({ ...form, parent_name: e.target.value })} />
+            </div>
+            <div className="field">
+              <label className="label">Ota-ona telefoni</label>
+              <input className="input" value={form.parent_phone} onChange={e => setForm({ ...form, parent_phone: e.target.value })} placeholder="+998 90 123 45 67" />
+            </div>
+          </div>
+        </>
+      )}
+
+      {user.role === 'tutor' && (
+        <>
+          <h3 style={{ fontSize: 18, margin: '24px 0 18px' }}>Tyutor ma'lumotlari</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div className="field">
+              <label className="label">Lavozim / mutaxassislik</label>
+              <input className="input" value={form.specialty} onChange={e => setForm({ ...form, specialty: e.target.value })} placeholder="Masalan: 1-kurs tyutori" />
+            </div>
+            <div className="field">
+              <label className="label">Muassasa</label>
+              <input className="input" value={form.school} onChange={e => setForm({ ...form, school: e.target.value })} placeholder="Maktab yoki OTM" />
             </div>
           </div>
         </>

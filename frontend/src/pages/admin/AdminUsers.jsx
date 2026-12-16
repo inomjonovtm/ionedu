@@ -19,10 +19,11 @@ export default function AdminUsers() {
   const [school, setSchool] = useState('')
   const [birthYear, setBirthYear] = useState('')
   const [isActive, setIsActive] = useState('')
+  const [eduLevel, setEduLevel] = useState('')
   const [page, setPage] = useState(1)
 
   // Reset page when filters change
-  useEffect(() => { setPage(1) }, [search, role, region, school, birthYear, isActive])
+  useEffect(() => { setPage(1) }, [search, role, region, school, birthYear, isActive, eduLevel])
 
   const { data: opts = {} } = useQuery({
     queryKey: ['admin-user-filter-options'],
@@ -36,6 +37,7 @@ export default function AdminUsers() {
   if (school) params.set('school', school)
   if (birthYear) params.set('birth_year', birthYear)
   if (isActive) params.set('is_active', isActive)
+  if (eduLevel) params.set('edu_level', eduLevel)
   params.set('page', String(page))
   params.set('page_size', String(PAGE_SIZE))
 
@@ -53,10 +55,10 @@ export default function AdminUsers() {
     onError: () => toast.error('Rolni yangilab bo\'lmadi'),
   })
 
-  const activeCount = [search, role, region, school, birthYear, isActive].filter(Boolean).length
+  const activeCount = [search, role, region, school, birthYear, isActive, eduLevel].filter(Boolean).length
 
   function clearAll() {
-    setSearch(''); setRole(''); setRegion(''); setSchool(''); setBirthYear(''); setIsActive('')
+    setSearch(''); setRole(''); setRegion(''); setSchool(''); setBirthYear(''); setIsActive(''); setEduLevel('')
   }
 
   return (
@@ -69,8 +71,13 @@ export default function AdminUsers() {
         <select className="select" value={role} onChange={e => setRole(e.target.value)}>
           <option value="">Barcha rollar</option>
           <option value="student">O'quvchilar</option>
-          <option value="teacher">O'qituvchilar</option>
+          <option value="teacher">O'qituvchilar</option><option value="tutor">Tyutorlar</option>
           <option value="admin">Adminlar</option>
+        </select>
+        <select className="select" value={eduLevel} onChange={e => setEduLevel(e.target.value)}>
+          <option value="">Maktab + universitet</option>
+          <option value="school">🏫 Maktab</option>
+          <option value="university">🎓 Universitet</option>
         </select>
         <select className="select" value={region} onChange={e => setRegion(e.target.value)}>
           <option value="">Barcha viloyatlar</option>
@@ -141,7 +148,7 @@ export default function AdminUsers() {
                       className="select"
                       style={{ height: 32, width: 130, fontSize: 13, paddingLeft: 10 }}>
                       <option value="student">O'quvchi</option>
-                      <option value="teacher">O'qituvchi</option>
+                      <option value="teacher">O'qituvchi</option><option value="tutor">Tyutor</option>
                       <option value="admin">Admin</option>
                     </select>
                   </td>

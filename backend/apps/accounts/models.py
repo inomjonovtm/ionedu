@@ -52,7 +52,12 @@ class CustomUser(AbstractUser):
     ROLE_CHOICES = (
         ('student', 'Student'),
         ('teacher', 'Teacher'),
+        ('tutor', 'Tutor'),
         ('admin', 'Admin'),
+    )
+    EDU_LEVEL_CHOICES = (
+        ('school', 'Maktab'),
+        ('university', 'Universitet'),
     )
 
     phone = models.CharField(max_length=20, unique=True, null=True, blank=True, db_index=True)
@@ -68,7 +73,19 @@ class CustomUser(AbstractUser):
     birth_year = models.PositiveIntegerField(null=True, blank=True)
     region = models.CharField(max_length=80, blank=True, default='')
     district = models.CharField(max_length=80, blank=True, default='')
-    school = models.CharField(max_length=200, blank=True, default='')
+    school = models.CharField(max_length=200, blank=True, default='',
+                              help_text="Maktab yoki oliy ta'lim muassasasi nomi")
+
+    # Ta'lim turi: maktab yoki universitet (o'quvchi/talaba uchun)
+    edu_level = models.CharField(max_length=12, choices=EDU_LEVEL_CHOICES, default='school', blank=True)
+    grade = models.PositiveSmallIntegerField(null=True, blank=True,
+                                             help_text="Maktabda sinf (1–11), universitetda kurs (1–6)")
+    study_group = models.CharField(max_length=40, blank=True, default='',
+                                   help_text="Masalan: 9-A sinf yoki 211-guruh")
+    faculty = models.CharField(max_length=160, blank=True, default='',
+                               help_text="Universitet fakulteti / yo'nalishi")
+    parent_name = models.CharField(max_length=120, blank=True, default='')
+    parent_phone = models.CharField(max_length=20, blank=True, default='')
 
     # Teacher extras
     specialty = models.CharField(max_length=160, blank=True, default='',

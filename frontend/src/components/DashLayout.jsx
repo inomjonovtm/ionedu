@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../store/auth'
-import { absUrl } from '../api/client'
+import api, { absUrl } from '../api/client'
 import Icon from './Icon'
 
 // Har bir panel navigatsiyasi bo'limlarga (group) ajratilgan: { title?, items[] }
@@ -8,16 +9,27 @@ const STUDENT_NAV = [
   { items: [
     { to: '/profile', label: 'Mening profilim', icon: 'home', end: true },
   ] },
+  { title: 'Sinf / guruh', items: [
+    { to: '/classes', label: 'Sinflarim', icon: 'grad' },
+    { to: '/assignments', label: 'Vazifalarim', icon: 'checkC' },
+  ] },
   { title: "O'qish", items: [
     { to: '/courses', label: 'Kurslar', icon: 'book' },
     { to: '/tests', label: 'Testlar', icon: 'fileText' },
     { to: '/games', label: "O'yinlar", icon: 'gamepad' },
+  ] },
+  { title: 'Muloqot', items: [
+    { to: '/messages', label: 'Xabarlar', icon: 'comment', badge: 'messages' },
+    { to: '/appeals', label: 'Murojaatlar', icon: 'message', badge: 'appeals' },
   ] },
 ]
 
 const TEACHER_NAV = [
   { items: [
     { to: '/teacher', label: 'Boshqaruv paneli', icon: 'home', end: true },
+  ] },
+  { title: 'Classroom', items: [
+    { to: '/classes', label: 'Sinf va guruhlarim', icon: 'grad' },
   ] },
   { title: 'Kontent', items: [
     { to: '/teacher/courses', label: 'Kurslarim', icon: 'book' },
@@ -28,6 +40,33 @@ const TEACHER_NAV = [
     { to: '/teacher/students', label: "O'quvchilar", icon: 'users' },
     { to: '/teacher/reviews', label: 'Sharhlar', icon: 'star' },
   ] },
+  { title: 'Muloqot', items: [
+    { to: '/messages', label: 'Xabarlar', icon: 'comment', badge: 'messages' },
+    { to: '/appeals', label: 'Murojaatlar', icon: 'message', badge: 'appeals' },
+  ] },
+  { title: 'Hisob', items: [
+    { to: '/profile', label: 'Profil', icon: 'userCog' },
+  ] },
+]
+
+const TUTOR_NAV = [
+  { items: [
+    { to: '/tutor', label: 'Bosh sahifa', icon: 'home', end: true },
+  ] },
+  { title: 'Kuzatuv', items: [
+    { to: '/tutor/students', label: "Mening o'quvchilarim", icon: 'users' },
+    { to: '/tutor/attendance', label: 'Davomat', icon: 'calendar' },
+    { to: '/tutor/performance', label: "O'zlashtirish", icon: 'chart' },
+  ] },
+  { title: 'Ishlash', items: [
+    { to: '/tutor/notes', label: 'Individual ishlash', icon: 'pen' },
+    { to: '/tutor/parents', label: 'Ota-onalar', icon: 'phone' },
+    { to: '/appeals', label: 'Murojaatlar', icon: 'message', badge: 'appeals' },
+    { to: '/messages', label: 'Xabarlar', icon: 'comment', badge: 'messages' },
+  ] },
+  { title: 'Tahlil', items: [
+    { to: '/tutor/reports', label: 'Hisobotlar', icon: 'news' },
+  ] },
   { title: 'Hisob', items: [
     { to: '/profile', label: 'Profil', icon: 'userCog' },
   ] },
@@ -37,6 +76,12 @@ const ADMIN_NAV = [
   { items: [
     { to: '/admin-panel', label: 'Boshqaruv paneli', icon: 'home', end: true },
     { to: '/admin-panel/users', label: 'Foydalanuvchilar', icon: 'users' },
+  ] },
+  { title: "Ta'lim jarayoni", items: [
+    { to: '/classes', label: 'Sinf va guruhlar', icon: 'grad' },
+    { to: '/tutor', label: 'Tyutor kabineti', icon: 'target' },
+    { to: '/appeals', label: 'Murojaatlar', icon: 'message', badge: 'appeals' },
+    { to: '/messages', label: 'Xabarlar', icon: 'comment', badge: 'messages' },
   ] },
   { title: 'Kontent', items: [
     { to: '/admin-panel/courses', label: 'Kurslar', icon: 'book' },
@@ -112,6 +157,11 @@ const sidebarCss = `
   .dash-sb-nav a:hover svg { color: var(--text-2); }
   .dash-sb-nav a.active { background: var(--green-50); color: var(--green-800); font-weight: 560; box-shadow: inset 0 0 0 1px var(--green-100); }
   .dash-sb-nav a.active svg { color: var(--green-600); }
+  .dash-sb-badge {
+    margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--green-600); color: #fff; font-size: 10.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono);
+  }
   .dash-sb-grp { display: flex; flex-direction: column; gap: 2px; }
   .dash-sb-grp + .dash-sb-grp { margin-top: 12px; }
   .dash-sb-grp-title {
@@ -155,10 +205,19 @@ const sidebarCss = `
   }
 `
 
+const ROLE_LABEL = { teacher: "O'qituvchi", tutor: 'Tyutor', admin: 'Administrator', student: "O'quvchi" }
+
 export default function DashLayout({ kind = 'student', children }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const nav = kind === 'teacher' ? TEACHER_NAV : kind === 'admin' ? ADMIN_NAV : STUDENT_NAV
+  const nav = { teacher: TEACHER_NAV, admin: ADMIN_NAV, tutor: TUTOR_NAV }[kind] || STUDENT_NAV
+  // O'qilmagan xabarlar va yangi murojaatlar soni (yon menyudagi belgilar uchun)
+  const { data: unread } = useQuery({
+    queryKey: ['unread-counts'],
+    queryFn: () => api.get('/messages/unread/').then(r => r.data),
+    enabled: !!user,
+    refetchInterval: 60000,
+  })
 
   return (
     <div className="dash-shell">
@@ -180,7 +239,7 @@ export default function DashLayout({ kind = 'student', children }) {
           </div>
           <div style={{ minWidth: 0 }}>
             <div className="nm">{user?.display_name}</div>
-            <div className="rl">{user?.role === 'teacher' ? "O'qituvchi" : user?.role === 'admin' ? 'Administrator' : "O'quvchi"}</div>
+            <div className="rl">{ROLE_LABEL[user?.role] || "O'quvchi"}</div>
           </div>
         </div>
 
@@ -191,6 +250,7 @@ export default function DashLayout({ kind = 'student', children }) {
               {group.items.map(item => (
                 <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? 'active' : ''}>
                   <Icon name={item.icon} size={16} /> {item.label}
+                  {item.badge && unread?.[item.badge] > 0 && <span className="dash-sb-badge">{unread[item.badge]}</span>}
                 </NavLink>
               ))}
             </div>

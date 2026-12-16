@@ -43,7 +43,20 @@ def _stream(path: str, start: int = 0, length=None, chunk_size: int = 64 * 1024)
             yield data
 
 
+def _harden(resp, path):
+    """Foydalanuvchi yuklagan fayllar sayt domenida skript sifatida ishlamasin."""
+    resp['X-Content-Type-Options'] = 'nosniff'
+    if path.lstrip('/\\').startswith('classroom/'):
+        resp['Content-Disposition'] = 'attachment'
+        resp['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    return resp
+
+
 def media_serve(request, path):
+    return _harden(_media_serve(request, path), path)
+
+
+def _media_serve(request, path):
     full = _safe_media_path(path)
     size = os.path.getsize(full)
     ctype, _enc = mimetypes.guess_type(full)

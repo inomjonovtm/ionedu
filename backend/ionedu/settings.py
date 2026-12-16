@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'apps.notifications',
     'apps.community',
     'apps.blog',
+    'apps.classroom',
 ]
 
 MIDDLEWARE = [

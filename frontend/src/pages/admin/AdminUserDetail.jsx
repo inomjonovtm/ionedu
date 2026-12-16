@@ -98,7 +98,7 @@ function EditUserModal({ user, onClose }) {
             <div className="field"><label className="label">Rol</label>
               <select className="select" value={form.role || 'student'} onChange={e => set('role', e.target.value)}>
                 <option value="student">O'quvchi</option>
-                <option value="teacher">O'qituvchi</option>
+                <option value="teacher">O'qituvchi</option><option value="tutor">Tyutor</option>
                 <option value="admin">Admin</option>
               </select></div>
             <div className="field"><label className="label">Shahar</label>
@@ -214,7 +214,7 @@ export default function AdminUserDetail() {
             }}
             className="select" style={{ width: 150 }}>
             <option value="student">O'quvchi</option>
-            <option value="teacher">O'qituvchi</option>
+            <option value="teacher">O'qituvchi</option><option value="tutor">Tyutor</option>
             <option value="admin">Admin</option>
           </select>
           {u.is_active

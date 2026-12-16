@@ -91,6 +91,7 @@ function RoleDonut({ roles = {} }) {
   const data = [
     { label: "O'quvchilar", value: roles.students || 0, color: 'var(--blue-600)' },
     { label: "O'qituvchilar", value: roles.teachers || 0, color: 'var(--green-600)' },
+    { label: 'Tyutorlar', value: roles.tutors || 0, color: '#7A4FD1' },
     { label: 'Adminlar', value: roles.admins || 0, color: 'var(--amber-600)' },
   ]
   const total = data.reduce((s, d) => s + d.value, 0) || 1
@@ -293,7 +294,7 @@ export default function AdminDashboard() {
                     </Link>
                   </td>
                   <td className="text-sm font-mono">{u.email || u.phone}</td>
-                  <td><span className={`badge badge-${u.role === 'admin' ? 'amber' : u.role === 'teacher' ? 'green' : 'blue'}`}>{u.role === 'admin' ? 'Admin' : u.role === 'teacher' ? "O'qituvchi" : "O'quvchi"}</span></td>
+                  <td><span className={`badge badge-${u.role === 'admin' ? 'amber' : u.role === 'teacher' ? 'green' : u.role === 'tutor' ? 'red' : 'blue'}`}>{u.role === 'admin' ? 'Admin' : u.role === 'teacher' ? "O'qituvchi" : u.role === 'tutor' ? 'Tyutor' : "O'quvchi"}</span></td>
                   <td className="text-sm text-muted">{new Date(u.date_joined).toLocaleDateString('uz-UZ')}</td>
                 </tr>
               ))}

@@ -15,11 +15,14 @@ export default function Login() {
   const user = useAuth(s => s.user)
   const navigate = useNavigate()
   const loc = useLocation()
-  const dest = loc.state?.from || '/'
+  // Where to go after signing in: the page that sent us here, else the role's home
+  // (a tutor's work lives in the tutor cabinet, not on the public home page).
+  const destFor = (u) => loc.state?.from || (u?.role === 'tutor' ? '/tutor' : '/')
+  const dest = destFor(user)
 
   // Already signed in → nothing to do here
   useEffect(() => {
-    if (user) navigate(dest, { replace: true })
+    if (user) navigate(destFor(user), { replace: true })
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submit(e) {
@@ -33,7 +36,7 @@ export default function Login() {
         return
       }
       toast.success('Xush kelibsiz!')
-      navigate(dest, { replace: true })
+      navigate(destFor(res), { replace: true })
     } catch (err) {
       const d = err.response?.data
       toast.error(d?.detail || (err.response ? "Email yoki parol noto'g'ri" : "Server bilan aloqa yo'q"))

@@ -15,6 +15,13 @@ const PRIMARY = [
   { to: '/ratings', label: 'Reyting' },
 ]
 
+// Signed-in users get one extra, role-specific destination: their class / cabinet.
+const ROLE_HUB = {
+  student: { to: '/classes', label: 'Sinfim', icon: 'grad', sub: 'Vazifalar va sinflar' },
+  teacher: { to: '/classes', label: 'Sinflarim', icon: 'grad', sub: 'Sinf va guruhlar' },
+  tutor: { to: '/tutor', label: 'Kabinet', icon: 'target', sub: 'Tyutor kabineti' },
+}
+
 // Everything else lives in the "Kashf et" panel as colourful tiles.
 const EXPLORE = [
   { to: '/blog', label: 'Blog', sub: 'Maqola va yangiliklar', icon: 'news', tone: 'sun' },
@@ -47,6 +54,11 @@ const navCss = `
   }
   .nv-links > a:hover, .nv-explore-btn:hover, .nv-explore-btn.on { background: var(--bg-soft); color: var(--text); }
   .nv-links > a.active { background: var(--sun); color: #14213D; }
+  .nv-links > a.nv-hub { color: var(--text); box-shadow: inset 0 0 0 2px var(--line); margin-left: 6px; }
+  .nv-links > a.nv-hub:hover { background: var(--sun-soft); }
+  .nv-links > a.nv-hub.active { background: var(--sun); }
+  .nv-sheet-grid a.nv-hub-tile { grid-column: 1 / -1; flex-direction: row; align-items: center; background: var(--sun); color: #14213D; }
+  .nv-sheet-grid a.nv-hub-tile small { display: block; font-family: var(--font-body); font-size: 12.5px; font-weight: 600; opacity: .75; letter-spacing: 0; }
 
   .nv-explore { position: relative; }
   .nv-panel {
@@ -163,6 +175,7 @@ const navCss = `
     .nv-cta-ghost, .nv-start { display: none; }
     .nv-actions { gap: 2px; }
     .nv-icon-btn, .nv-search-btn { width: 38px; height: 38px; }
+    .nv-msg { display: none !important; }
     .nv-burger { width: 40px; height: 40px; margin-left: 2px; flex-shrink: 0; }
   }
 
@@ -284,6 +297,7 @@ export default function Navbar() {
   const { user } = useAuth()
   const { theme, toggle } = useTheme()
   const [unread, setUnread] = useState(0)
+  const [msgUnread, setMsgUnread] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [exploreOpen, setExploreOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -294,11 +308,16 @@ export default function Navbar() {
   const exploreRef = useRef(null)
 
   useEffect(() => {
-    if (!user) { setUnread(0); return }
+    if (!user) { setUnread(0); setMsgUnread(0); return }
     let alive = true
-    const load = () => api.get('/notifications/unread-count/')
-      .then(r => { if (alive) setUnread(r.data.count) })
-      .catch(() => {})
+    const load = () => {
+      api.get('/notifications/unread-count/')
+        .then(r => { if (alive) setUnread(r.data.count) })
+        .catch(() => {})
+      api.get('/messages/unread/')
+        .then(r => { if (alive) setMsgUnread(r.data.messages || 0) })
+        .catch(() => {})
+    }
     load()
     const id = setInterval(load, 60000)
     return () => { alive = false; clearInterval(id) }
@@ -341,6 +360,7 @@ export default function Navbar() {
   }, [])
 
   const exploreActive = EXPLORE.some(it => loc.pathname.startsWith(it.to))
+  const hub = user ? ROLE_HUB[user.role] : null
   const dark = theme === 'dark'
 
   return (
@@ -355,6 +375,11 @@ export default function Navbar() {
               {PRIMARY.map(l => (
                 <NavLink key={l.to} to={l.to} className={({ isActive }) => isActive ? 'active' : ''}>{l.label}</NavLink>
               ))}
+              {hub && (
+                <NavLink to={hub.to} className={({ isActive }) => `nv-hub ${isActive ? 'active' : ''}`}>
+                  <Icon name={hub.icon} size={15} /> {hub.label}
+                </NavLink>
+              )}
               <div className="nv-explore" ref={exploreRef}>
                 <button className={`nv-explore-btn ${exploreOpen || exploreActive ? 'on' : ''}`}
                   onClick={() => setExploreOpen(o => !o)} aria-haspopup="true" aria-expanded={exploreOpen}>
@@ -386,6 +411,10 @@ export default function Navbar() {
                   <Link to="/notifications" className="nv-icon-btn" title="Bildirishnomalar" aria-label="Bildirishnomalar">
                     <Icon name="bell" size={18} />
                     {unread > 0 && <span className="dot">{unread > 9 ? '9+' : unread}</span>}
+                  </Link>
+                  <Link to="/messages" className="nv-icon-btn nv-msg" title="Xabarlar" aria-label="Xabarlar">
+                    <Icon name="comment" size={18} />
+                    {msgUnread > 0 && <span className="dot">{msgUnread > 9 ? '9+' : msgUnread}</span>}
                   </Link>
                   <div style={{ position: 'relative' }} ref={userWrapRef}>
                     <button className="nv-user" onClick={() => setMenuOpen(o => !o)} aria-label="Profil menyusi">
@@ -421,6 +450,12 @@ export default function Navbar() {
             </button>
           </div>
           <div className="nv-sheet-grid">
+            {hub && (
+              <NavLink to={hub.to} className="nv-hub-tile">
+                <Icon name={hub.icon} size={22} />
+                <span>{hub.label}<small>{hub.sub}</small></span>
+              </NavLink>
+            )}
             {PRIMARY.map(l => (
               <NavLink key={l.to} to={l.to} className={({ isActive }) => isActive ? 'active' : ''}>
                 <Icon name={{ '/courses': 'book', '/tests': 'fileText', '/games': 'gamepad', '/world': 'map', '/ratings': 'trophy' }[l.to]} size={22} />

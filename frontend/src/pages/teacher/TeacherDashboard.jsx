@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import api, { absUrl } from '../../api/client'
+import { TeacherClassroomHub } from '../../components/ClassroomHub'
 import DashLayout from '../../components/DashLayout'
 import Icon from '../../components/Icon'
 import { PageHead, Panel, EmptyState, CourseStatus, Stars } from '../../components/Dash'
@@ -226,6 +227,10 @@ export default function TeacherDashboard() {
               : <div key={i} className="tdb-step">{body}</div>
           })}
         </section>
+      </div>
+
+      <div style={{ marginBottom: 18 }}>
+        <TeacherClassroomHub />
       </div>
 
       <div className="tdb-grid">

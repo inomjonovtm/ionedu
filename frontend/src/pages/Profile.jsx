@@ -10,6 +10,7 @@ import Pagination from '../components/Pagination'
 import FileInput from '../components/FileInput'
 import Confirm from '../components/Confirm'
 import { useAuth } from '../store/auth'
+import { StudentClassroomHub, TeacherClassroomHub, TutorHubCard } from '../components/ClassroomHub'
 
 const styles = `
   .pp-page { padding-top: 34px; padding-bottom: 90px; }
@@ -443,6 +444,9 @@ function OverviewTab({ user, onTab }) {
             <div className="pp-stat wide"><div className="l">Test urinishlar</div><div className="v">{attempts.length}</div></div>
           </div>
 
+          <div className="pp-sub">Sinf va vazifalar</div>
+          <StudentClassroomHub />
+
           <div className="pp-sub">Davom etayotgan kurslar</div>
           {active.length === 0 ? (
             <Empty icon="compass" title="Hozircha kurslar yo'q" sub="Yangi yo'nalish tanlang va sayohatni boshlang.">
@@ -482,6 +486,15 @@ function OverviewTab({ user, onTab }) {
           <div className="pp-stat wide"><div className="l">O'rtacha reyting</div><div className="v">{teaching.length ? (teaching.reduce((s, c) => s + (c.rating_avg || 0), 0) / teaching.length).toFixed(1) : '—'}</div></div>
         </div>
       )}
+
+      {(user.role === 'teacher' || user.role === 'admin') && (
+        <>
+          <div className="pp-sub">Classroom</div>
+          <TeacherClassroomHub title={user.role === 'admin' ? 'Sinf va guruhlar' : 'Sinf va guruhlarim'} />
+        </>
+      )}
+
+      {user.role === 'tutor' && <TutorHubCard />}
     </>
   )
 }
